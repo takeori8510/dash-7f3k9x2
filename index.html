@@ -9,44 +9,74 @@
 <title>ダッシュボード</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:#0b3d2e; color:#eaf5ef; min-height:100vh; padding:10px 14px; }
-  header { display:flex; align-items:baseline; gap:16px; padding:2px 2px 8px; }
-  #clock { font-size:44px; font-weight:700; letter-spacing:1px; }
-  #date { font-size:17px; opacity:.85; }
-  .updated { margin-left:auto; font-size:12px; opacity:.6; }
-  .tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:10px; }
-  .tile { background:#0f5132; border:1px solid #1d7a4c; border-radius:10px; padding:8px 10px; }
-  .mlabel { font-size:11px; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .mvalue { font-size:21px; font-weight:700; }
-  .grid { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:10px; }
-  .panel { background:#0e4a30; border:1px solid #1d7a4c; border-radius:12px; padding:10px 12px; }
-  .panel h2 { font-size:15px; margin-bottom:8px; color:#ffe9a8; }
-  .ev { display:flex; gap:8px; align-items:baseline; padding:4px 0; border-bottom:1px dashed rgba(255,255,255,.15); font-size:14px; }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    color:#12352a;
+    min-height:100vh;
+    padding:12px 16px 14px;
+    background:
+      linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)),
+      repeating-linear-gradient(0deg, transparent 0 118px, rgba(255,255,255,.10) 118px 120px),
+      repeating-linear-gradient(90deg, transparent 0 118px, rgba(255,255,255,.10) 118px 120px),
+      linear-gradient(135deg,#0d5c3a 0%,#083d27 60%,#062e1e 100%);
+  }
+  header { display:flex; align-items:center; gap:14px; padding:0 2px 10px; color:#fff; }
+  #clock { font-size:46px; font-weight:800; letter-spacing:1px; line-height:1; text-shadow:0 2px 8px rgba(0,0,0,.35); }
+  #date { font-size:18px; font-weight:600; opacity:.92; }
+  .brand { display:flex; align-items:center; gap:8px; margin-left:10px; font-weight:700; font-size:15px; opacity:.95; }
+  .updated { margin-left:auto; font-size:12px; opacity:.65; color:#fff; }
+  .tiles { display:grid; grid-template-columns:repeat(6,1fr); gap:9px; margin-bottom:11px; }
+  .tile { background:linear-gradient(180deg,#ffffff,#eef7f1); border-radius:12px; padding:9px 11px 8px; box-shadow:0 3px 10px rgba(0,0,0,.28); border-top:4px solid #f2b33d; }
+  .tile:nth-child(2) { border-top-color:#e2574c; }
+  .tile:nth-child(3) { border-top-color:#2e9e63; }
+  .tile:nth-child(4) { border-top-color:#3d7bf2; }
+  .tile:nth-child(5) { border-top-color:#8a5fd0; }
+  .tile:nth-child(6) { border-top-color:#e2713d; }
+  .mlabel { font-size:11px; color:#5a7267; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mvalue { font-size:22px; font-weight:800; color:#0d3b29; }
+  .grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:11px; }
+  .panel { background:linear-gradient(180deg,#fdfefb,#f1f7f2); border-radius:14px; padding:12px 14px; box-shadow:0 4px 14px rgba(0,0,0,.30); }
+  .panel h2 { font-size:15px; font-weight:800; color:#0d5c3a; margin-bottom:7px; display:flex; align-items:center; gap:7px; }
+  .panel h2::before { content:""; width:9px; height:9px; border-radius:50%; background:#f2b33d; box-shadow:0 0 0 3px #fbeecd; }
+  .ev { display:flex; gap:8px; align-items:baseline; padding:5px 0; border-bottom:1px dashed #cfe3d6; font-size:14px; }
   .ev:last-child { border-bottom:none; }
-  .day { font-weight:700; white-space:nowrap; }
-  .time { opacity:.85; white-space:nowrap; }
-  .ttl { flex:1; }
-  .cat { font-size:11px; padding:1px 7px; border-radius:8px; background:#14663f; white-space:nowrap; }
-  .cat-大会 { background:#8a6d1a; } .cat-練習 { background:#1a5f8a; } .cat-仕事 { background:#5a3d8a; }
-  .dl { display:flex; gap:10px; padding:5px 0; border-bottom:1px dashed rgba(255,255,255,.15); font-size:14px; }
+  .day { font-weight:800; white-space:nowrap; color:#0d3b29; }
+  .time { color:#5a7267; white-space:nowrap; font-size:13px; }
+  .ttl { flex:1; font-weight:600; }
+  .cat { font-size:11px; font-weight:700; padding:2px 8px; border-radius:9px; background:#dcefe2; color:#0d5c3a; white-space:nowrap; }
+  .cat-大会 { background:#fdeec3; color:#8a6d1a; }
+  .cat-練習 { background:#d7e9fb; color:#1a4f8a; }
+  .cat-仕事 { background:#e9defc; color:#4b2e83; }
+  .dl { display:flex; gap:10px; padding:6px 0; border-bottom:1px dashed #cfe3d6; font-size:14px; align-items:flex-start; }
   .dl:last-child { border-bottom:none; }
-  .due { font-weight:700; color:#ffb3b3; white-space:nowrap; }
-  .note { font-size:12px; opacity:.75; margin-top:2px; }
-  .dc { font-size:13px; padding:3px 0; }
-  .mp { font-size:13px; padding:5px 0; border-bottom:1px dashed rgba(255,255,255,.15); line-height:1.5; }
+  .due { font-weight:800; color:#fff; background:#d64541; border-radius:8px; padding:2px 8px; white-space:nowrap; font-size:13px; margin-top:1px; }
+  .ttl2 { font-weight:600; }
+  .note { font-size:12px; color:#7a8d83; margin-top:2px; }
+  .dc { font-size:13px; padding:4px 0 4px 14px; position:relative; line-height:1.45; }
+  .dc::before { content:""; position:absolute; left:0; top:10px; width:7px; height:7px; border-radius:50%; background:#e2574c; }
+  .mp { font-size:13px; padding:6px 0; border-bottom:1px dashed #cfe3d6; line-height:1.55; }
   .mp:last-child { border-bottom:none; }
-  .empty { font-size:13px; opacity:.7; padding:4px 0; }
-  .mrow { display:flex; gap:10px; font-size:13px; padding:3px 0; border-bottom:1px dashed rgba(255,255,255,.12); }
-  .mrow b { margin-left:auto; }
-  .asof { opacity:.6; font-size:11px; }
+  .empty { font-size:13px; color:#7a8d83; padding:4px 0; }
+  .mrow { display:flex; gap:10px; font-size:13px; padding:4px 0; border-bottom:1px dashed #d8e8dc; align-items:baseline; }
+  .mrow b { margin-left:auto; font-size:14px; }
+  .asof { color:#93a89c; font-size:11px; }
   details { margin-top:10px; }
-  summary { cursor:pointer; font-size:13px; opacity:.85; }
+  summary { cursor:pointer; font-size:13px; font-weight:700; color:#0d5c3a; }
+  @media (max-width:760px) {
+    .tiles { grid-template-columns:repeat(3,1fr); }
+    .grid { grid-template-columns:1fr; }
+    #clock { font-size:36px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div id="clock">--:--</div>
-  <div id="date"></div>
+  <div>
+    <div id="date"></div>
+  </div>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><g fill="#ffffff"><path d="M24 4 L30 20 L18 20 Z"/><path d="M14 6 L21 20 L15 21 Z"/><path d="M34 6 L27 20 L33 21 Z"/><path d="M8 12 L19 21 L14 24 Z"/><path d="M40 12 L29 21 L34 24 Z"/></g><rect x="17" y="22" width="14" height="7" rx="3" fill="#e2574c"/></svg><span>バドミントン・ダッシュボード</span></div>
   <div class="updated">データ更新: 2026-12-29 12:54</div>
 </header>
 <div class="tiles">
@@ -61,38 +91,38 @@
   <div class="panel">
     <h2>今日・明日の予定</h2>
     <div class="ev"><span class="day">12/29（火）</span><span class="time">終日</span><span class="ttl">3回目デュピクセント</span><span class="cat cat-その他">その他</span></div>
-    <h2 style="margin-top:12px;">これからの予定</h2>
+    <h2 style="margin-top:14px;">これからの予定</h2>
     <div class="ev"><span class="day">1/5（火）</span><span class="time">終日</span><span class="ttl">錬成会</span><span class="cat cat-大会">大会</span></div>
   </div>
   <div class="panel">
     <h2>期限</h2>
-    <div class="dl"><span class="due">1/2</span><div><div class="ttl">山口市冬季オープン・小学生近郷大会の申込締切</div><div class="note">小学生の部7名は申込済み。追加・変更があればこの日まで</div></div></div>
-<div class="dl"><span class="due">1/15</span><div><div class="ttl">第4回冬季中学生大会の申込期間（まで）</div></div></div>
-<div class="dl"><span class="due">1/22</span><div><div class="ttl">山口県初心者半面シングルス大会の申込期限</div><div class="note">開催2/7・光市立浅江中学校。参加するか未決定</div></div></div>
-<div class="dl"><span class="due">2/9</span><div><div class="ttl">萩市団体戦の申込期限</div><div class="note">開催2/21</div></div></div>
-    <h2 style="margin-top:12px;">判断待ち</h2>
-    <div class="dc">・App Storeのプロモ文言「12月30日まで、Pro（買い切り）が900円です」を外したか</div>
-<div class="dc">・地方大会まとめページの「文言が古い」注意書きを直すか</div>
-<div class="dc">・山口県初心者半面シングルス大会に出場するか</div>
-<div class="dc">・トップページに5本目の柱「ショップ」を足して公開するか</div>
-<div class="note">ほか 5 件</div>
+    <div class="dl"><span class="due">1/2</span><div><div class="ttl2">山口市冬季オープン・小学生近郷大会の申込締切</div><div class="note">小学生の部7名は申込済み。追加・変更があればこの日まで</div></div></div>
+<div class="dl"><span class="due">1/15</span><div><div class="ttl2">第4回冬季中学生大会の申込期間（まで）</div></div></div>
+<div class="dl"><span class="due">1/22</span><div><div class="ttl2">山口県初心者半面シングルス大会の申込期限</div><div class="note">開催2/7・光市立浅江中学校。参加するか未決定</div></div></div>
+<div class="dl"><span class="due">2/9</span><div><div class="ttl2">萩市団体戦の申込期限</div><div class="note">開催2/21</div></div></div>
+    <h2 style="margin-top:14px;">判断待ち</h2>
+    <div class="dc">App Storeのプロモ文言「12月30日まで、Pro（買い切り）が900円です」を外したか</div>
+<div class="dc">地方大会まとめページの「文言が古い」注意書きを直すか</div>
+<div class="dc">山口県初心者半面シングルス大会に出場するか</div>
+<div class="dc">トップページに5本目の柱「ショップ」を足して公開するか</div>
+<div class="note">ほか 5 件あります</div>
   </div>
   <div class="panel">
     <h2>マルから</h2>
     <div class="mp">導線案を作って提示することになりました。本番への反映は、案を見て決めてからにします。</div>
 <div class="mp">進め方を確認しました。改善候補8件は、再判断の時期が来たものから順に進めます（#15は12/30の判定後、#16は12/31の後）。時期が来たら、そのつど報告します。</div>
     <details><summary>すべての数字（11件）</summary>
-    <div class="mrow"><span>AdSense 今月</span><b>¥11,024</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>Google Play収益（過去28日）</span><b>¥2,700</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>今月の収益（TakeoriLab全体）</span><b>¥17,725</b><span class="asof">12/29</span></div>
-<div class="mrow"><span>検索クリック（直近28日）</span><b>5,358</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>バドシート 累計ダウンロード</span><b>約1,993件</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>検索で3位以内の言葉</span><b>245語</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>検索の平均順位</span><b>6.5位</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>サイト訪問（昨日）</span><b>523人</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>検索表示（直近28日）</span><b>183,780</b><span class="asof">12/28</span></div>
-<div class="mrow"><span>@bado_tactics フォロワー</span><b>4,831人</b><span class="asof">12/29</span></div>
-<div class="mrow"><span>AdSense 昨日</span><b>¥452</b><span class="asof">12/28</span></div>
+    <div class="mrow"><span>AdSense 今月</span><b>¥11,024</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>Google Play収益（過去28日）</span><b>¥2,700</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>今月の収益（TakeoriLab全体）</span><b>¥17,725</b><span class="asof">12/29時点</span></div>
+<div class="mrow"><span>検索クリック（直近28日）</span><b>5,358</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>バドシート 累計ダウンロード</span><b>約1,993件</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>検索で3位以内の言葉</span><b>245語</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>検索の平均順位</span><b>6.5位</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>サイト訪問（昨日）</span><b>523人</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>検索表示（直近28日）</span><b>183,780</b><span class="asof">12/28時点</span></div>
+<div class="mrow"><span>@bado_tactics フォロワー</span><b>4,831人</b><span class="asof">12/29時点</span></div>
+<div class="mrow"><span>AdSense 昨日</span><b>¥452</b><span class="asof">12/28時点</span></div>
     </details>
   </div>
 </div>
