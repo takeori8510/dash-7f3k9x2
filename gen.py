@@ -13,11 +13,13 @@ def event_rows(events):
         return '<div class="empty">予定なし</div>'
     out = []
     for e in events:
+        detail = esc(e.get("detail", ""))
+        detail_html = f'<div class="evdetail" hidden>{detail}</div>' if detail else ""
         out.append(
-            f'<div class="ev"><span class="day">{esc(e["label"])}</span>'
+            f'<div class="evwrap"><div class="ev" onclick="toggleDetail(this)"><span class="day">{esc(e["label"])}</span>'
             f'<span class="time">{esc(e["time"])}</span>'
             f'<span class="ttl">{esc(e["title"])}</span>'
-            f'<span class="cat cat-{esc(e["cat"])}">{esc(e["cat"])}</span></div>'
+            f'<span class="cat cat-{esc(e["cat"])}">{esc(e["cat"])}</span></div>{detail_html}</div>'
         )
     return "\n".join(out)
 
@@ -47,6 +49,8 @@ def metric_rows(items):
     )
 
 maru = "\n".join(f'<div class="mp">{esc(t)}</div>' for t in data["maruPosts"][:2])
+
+events_json = json.dumps(data.get("allEvents", []), ensure_ascii=False).replace("</", "<\\/")
 
 SHUTTLE = """<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><g fill="#ffffff"><path d="M24 4 L30 20 L18 20 Z"/><path d="M14 6 L21 20 L15 21 Z"/><path d="M34 6 L27 20 L33 21 Z"/><path d="M8 12 L19 21 L14 24 Z"/><path d="M40 12 L29 21 L34 24 Z"/></g><rect x="17" y="22" width="14" height="7" rx="3" fill="#e2574c"/></svg>"""
 
@@ -115,6 +119,26 @@ page = f"""<!DOCTYPE html>
   .asof {{ color:#93a89c; font-size:11px; }}
   details {{ margin-top:10px; }}
   summary {{ cursor:pointer; font-size:13px; font-weight:700; color:#0d5c3a; }}
+  .ev {{ cursor:pointer; }}
+  .evdetail {{ font-size:12px; color:#5a7267; padding:2px 0 6px 4px; }}
+  .calwrap {{ margin-top:11px; }}
+  .calhead {{ display:flex; align-items:center; gap:10px; margin-bottom:8px; color:#fff; }}
+  .calhead .ctitle {{ font-size:17px; font-weight:800; }}
+  .calbtn {{ background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:8px; padding:4px 12px; font-size:14px; cursor:pointer; }}
+  table.cal {{ width:100%; border-collapse:separate; border-spacing:3px; }}
+  table.cal th {{ color:#cfe8d8; font-size:12px; font-weight:600; padding:2px 0; }}
+  td.cell {{ background:rgba(255,255,255,.94); border-radius:8px; vertical-align:top; height:74px; width:14.28%; padding:4px 5px; cursor:pointer; }}
+  td.cell.off {{ background:rgba(255,255,255,.35); cursor:default; }}
+  td.cell.today {{ outline:3px solid #f2b33d; }}
+  td.cell.sel {{ outline:3px solid #3d7bf2; }}
+  .dnum {{ font-size:13px; font-weight:800; color:#0d3b29; }}
+  .cev {{ font-size:10px; line-height:1.35; background:#dcefe2; color:#0d5c3a; border-radius:4px; padding:0 3px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+  .cev-大会 {{ background:#fdeec3; color:#8a6d1a; }}
+  .cev-練習 {{ background:#d7e9fb; color:#1a4f8a; }}
+  .cev-仕事 {{ background:#e9defc; color:#4b2e83; }}
+  .cmore {{ font-size:10px; color:#7a8d83; margin-top:1px; }}
+  #daylist {{ margin-top:9px; }}
+  #daylist .panel {{ padding:10px 14px; }}
   @media (max-width:760px) {{
     .tiles {{ grid-template-columns:repeat(3,1fr); }}
     .grid {{ grid-template-columns:1fr; }}
@@ -155,7 +179,21 @@ page = f"""<!DOCTYPE html>
     </details>
   </div>
 </div>
+<div class="calwrap">
+  <div class="calhead">
+    <button class="calbtn" id="prevM">◀ 前の月</button>
+    <div class="ctitle" id="calTitle"></div>
+    <button class="calbtn" id="nextM">次の月 ▶</button>
+  </div>
+  <table class="cal"><thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead><tbody id="calBody"></tbody></table>
+  <div id="daylist"></div>
+</div>
 <script>
+  var EVENTS = {events_json};
+  function toggleDetail(el) {{
+    var d = el.parentElement.querySelector(".evdetail");
+    if (d) d.hidden = !d.hidden;
+  }}
   function tick() {{
     var n = new Date();
     var p = function(x) {{ return String(x).padStart(2, "0"); }};
@@ -165,6 +203,62 @@ page = f"""<!DOCTYPE html>
   }}
   tick(); setInterval(tick, 10000);
   setTimeout(function() {{ location.reload(); }}, 60000);
+
+  var viewY = new Date().getFullYear(), viewM = new Date().getMonth();
+  var selDay = null;
+  function pad(x) {{ return String(x).padStart(2, "0"); }}
+  function escHtml(s) {{ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }}
+  function eventsOn(dayStr) {{ return EVENTS.filter(function(e) {{ return e.day === dayStr; }}); }}
+  function renderCal() {{
+    document.getElementById("calTitle").textContent = viewY + "年" + (viewM + 1) + "月";
+    var first = new Date(viewY, viewM, 1);
+    var startDow = first.getDay();
+    var lastDate = new Date(viewY, viewM + 1, 0).getDate();
+    var todayStr = (function() {{ var n = new Date(); return n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate()); }})();
+    var html = "", day = 1;
+    for (var r = 0; r < 6; r++) {{
+      html += "<tr>";
+      for (var c = 0; c < 7; c++) {{
+        var idx = r * 7 + c;
+        if (idx < startDow || day > lastDate) {{ html += '<td class="cell off"></td>'; continue; }}
+        var ds = viewY + "-" + pad(viewM + 1) + "-" + pad(day);
+        var evs = eventsOn(ds);
+        var cls = "cell" + (ds === todayStr ? " today" : "") + (ds === selDay ? " sel" : "");
+        html += '<td class="' + cls + '" data-day="' + ds + '"><div class="dnum">' + day + "</div>";
+        evs.slice(0, 3).forEach(function(e) {{
+          var t = e.time && e.time !== "終日" ? e.time + " " : "";
+          html += '<div class="cev cev-' + e.cat + '">' + escHtml(t + e.title) + "</div>";
+        }});
+        if (evs.length > 3) html += '<div class="cmore">ほか ' + (evs.length - 3) + " 件</div>";
+        html += "</td>";
+        day++;
+      }}
+      html += "</tr>";
+      if (day > lastDate) break;
+    }}
+    document.getElementById("calBody").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll("td.cell[data-day]"), function(td) {{
+      td.addEventListener("click", function() {{ selectDay(td.getAttribute("data-day")); }});
+    }});
+  }}
+  function selectDay(ds) {{
+    selDay = ds;
+    renderCal();
+    var evs = eventsOn(ds);
+    var parts = ds.split("-");
+    var head = Number(parts[1]) + "月" + Number(parts[2]) + "日の予定";
+    var body;
+    if (!evs.length) body = '<div class="empty">予定なし</div>';
+    else body = evs.map(function(e) {{
+      var loc = e.location ? " ・ " + escHtml(e.location) : "";
+      return '<div class="ev"><span class="time">' + escHtml(e.time) + '</span><span class="ttl">' + escHtml(e.title) + loc + '</span><span class="cat cat-' + e.cat + '">' + e.cat + "</span></div>";
+    }}).join("");
+    document.getElementById("daylist").innerHTML = '<div class="panel"><h2>' + head + "</h2>" + body + "</div>";
+    document.getElementById("daylist").scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+  }}
+  document.getElementById("prevM").addEventListener("click", function() {{ viewM--; if (viewM < 0) {{ viewM = 11; viewY--; }} renderCal(); }});
+  document.getElementById("nextM").addEventListener("click", function() {{ viewM++; if (viewM > 11) {{ viewM = 0; viewY++; }} renderCal(); }});
+  renderCal();
 </script>
 </body>
 </html>
