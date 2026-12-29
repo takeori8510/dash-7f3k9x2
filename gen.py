@@ -31,10 +31,7 @@ def deadline_rows(items):
     return "\n".join(out)
 
 def decision_rows(items):
-    out = [f'<div class="dc">{esc(t)}</div>' for t in items[:4]]
-    if len(items) > 4:
-        out.append(f'<div class="note">ほか {len(items) - 4} 件あります</div>')
-    return "\n".join(out)
+    return "\n".join(f'<div class="dc">{esc(t)}</div>' for t in items)
 
 def metric_tiles(items):
     return "\n".join(
@@ -164,11 +161,11 @@ page = f"""<!DOCTYPE html>
     {event_rows(data["todayEvents"])}
     <h2 style="margin-top:14px;">これからの予定</h2>
     {event_rows(data["upcomingEvents"])}
+    <h2 style="margin-top:14px;">期限</h2>
+    {deadline_rows(data["deadlines"])}
   </div>
   <div class="panel">
-    <h2>期限</h2>
-    {deadline_rows(data["deadlines"])}
-    <h2 style="margin-top:14px;">判断待ち</h2>
+    <h2>判断待ち</h2>
     {decision_rows(data["decisions"])}
   </div>
   <div class="panel">
